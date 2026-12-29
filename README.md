@@ -9,7 +9,7 @@
   "number": 4,
   "title": "第4話 題名",
   "description": "あらすじ",
-  "publish_at": "2027-01-06T22:00:00+09:00",
+  "publish_at": "2027-01-06T21:50:00+09:00",
   "audio_url": "MP3のURL",
   "cover_url": "カバー画像のURL"
 }

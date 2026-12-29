@@ -3,10 +3,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # 水曜・日曜の22時台（日本時間）。遅れや失敗に備えて3回動かす
-    - cron: "7 13 * * 0,3"
-    - cron: "37 13 * * 0,3"
-    - cron: "7 15 * * 0,3"
+    # 水曜・日曜の21:50すぎ（日本時間）。遅れや失敗に備えて3回動かす
+    - cron: "52 12 * * 0,3"
+    - cron: "22 13 * * 0,3"
+    - cron: "52 14 * * 0,3"
   workflow_dispatch:
     inputs:
       old_feed_url:
