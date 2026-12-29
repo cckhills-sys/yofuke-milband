@@ -1,0 +1,68 @@
+name: 番組を配信する
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 水曜・日曜の22時台（日本時間）。遅れや失敗に備えて3回動かす
+    - cron: "7 13 * * 0,3"
+    - cron: "37 13 * * 0,3"
+    - cron: "7 15 * * 0,3"
+  workflow_dispatch:
+    inputs:
+      old_feed_url:
+        description: "引っ越しのときだけ：今のRSSのURL"
+        required: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: podcast
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: 今の番組から取り込む
+        if: ${{ inputs.old_feed_url != '' }}
+        env:
+          OLD_FEED_URL: ${{ inputs.old_feed_url }}
+        run: python3 scripts/import_old_feed.py "$OLD_FEED_URL"
+      - name: 音声とカバーを保存
+        id: media
+        continue-on-error: true
+        run: python3 scripts/fetch_media.py
+      - name: 取り込んだものを記録
+        run: |
+          git config user.name "podcast-bot"
+          git config user.email "podcast-bot@users.noreply.github.com"
+          git add -A episodes audio covers show.json
+          git diff --cached --quiet || (git commit -m "音声とカバーを保存" && git push)
+      - name: 配信できる話があるか確認
+        id: check
+        run: |
+          if ls episodes/*.json >/dev/null 2>&1; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "まだ話がないため、配信はしません"; fi
+      - id: pages
+        if: ${{ steps.check.outputs.ready == 'true' }}
+        uses: actions/configure-pages@v5
+      - name: RSSを作る
+        if: ${{ steps.check.outputs.ready == 'true' }}
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 scripts/build_feed.py
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ steps.check.outputs.ready == 'true' }}
+        with:
+          path: public
+      - id: deploy
+        if: ${{ steps.check.outputs.ready == 'true' }}
+        uses: actions/deploy-pages@v4
+      - name: 失敗した音声があれば知らせる
+        if: ${{ steps.media.outcome == 'failure' }}
+        run: exit 1
