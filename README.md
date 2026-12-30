@@ -6,6 +6,7 @@
 
 ```json
 {
+  "season": 1,
   "number": 4,
   "title": "第4話 題名",
   "description": "あらすじ",

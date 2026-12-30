@@ -50,7 +50,7 @@ for n, it in enumerate(items, 1):
     if i is not None and i.get("href"):
         raw = ROOT / "covers" / f"{stem}.download"
         fetch(i.get("href"), raw); to_cover(raw, ROOT / "covers" / f"{stem}.jpg"); raw.unlink()
-    save(ROOT / "episodes" / f"{stem}.json", {"number": num, "title": txt(it, "title"),
+    save(ROOT / "episodes" / f"{stem}.json", {"season": int(txt(it, IT + "season") or 1), "number": num, "title": txt(it, "title"),
          "description": plain(txt(it, "description")),
          "publish_at": parsedate_to_datetime(txt(it, "pubDate")).isoformat(), "guid": guid})
     print("取り込み:", stem, txt(it, "title"))

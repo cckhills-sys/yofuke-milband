@@ -52,6 +52,8 @@ for when, stem, guid, ep, audio in eps:
         shutil.copy(cover, out / "covers" / cover.name)
         img = f"\n      <itunes:image href={quoteattr(f'{base}/covers/{cover.name}')}/>"
     num = f"\n      <itunes:episode>{int(ep['number'])}</itunes:episode>" if ep.get("number") else ""
+    if ep.get("season"):
+        num += f"\n      <itunes:season>{int(ep['season'])}</itunes:season>"
     items.append(f"""    <item>
       <title>{escape(ep['title'])}</title>
       <description>{escape(ep.get('description', ''))}</description>
