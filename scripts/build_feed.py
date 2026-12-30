@@ -18,6 +18,9 @@ shutil.rmtree(out, ignore_errors=True)
 eps, guids = [], set()
 for f in sorted((ROOT / "episodes").glob("*.json")):
     ep = load(f)
+    if ep.get("draft"):
+        print("下書き（配信しない）:", ep["title"])
+        continue
     when = datetime.fromisoformat(ep["publish_at"])
     if when.tzinfo is None:
         sys.exit(f"{f.name}: publish_at に時差（+09:00）がありません")
