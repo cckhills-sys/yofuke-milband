@@ -3,10 +3,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # 水曜・日曜の21:50すぎ（日本時間）。遅れや失敗に備えて3回動かす
-    - cron: "52 12 * * 0,3"
+    # 水曜・日曜の12:52〜23:52（日本時間）に1時間おき。GitHub側の数時間の遅れに備える
+    # 公開時刻（publish_at）前に動いても、その話は配信されない
+    - cron: "52 3-14 * * 0,3"
     - cron: "22 13 * * 0,3"
-    - cron: "52 14 * * 0,3"
   workflow_dispatch:
     inputs:
       old_feed_url:
